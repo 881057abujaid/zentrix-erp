@@ -33,6 +33,10 @@ export const errorHandler = (err, req, res, next) => {
         success: false,
         message,
 
+        ...(isOperationalError && err.details !== undefined
+            ? { errors: err.details }
+            : {}),
+
         ...(env.NODE_ENV === 'development' && statusCode >= 500
             ? { stack: err.stack }
             : {}),
