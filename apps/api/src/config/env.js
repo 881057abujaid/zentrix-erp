@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { object, z } from "zod";
+import { z } from "zod";
 
 const envSchema = z.object({
     NODE_ENV: z
@@ -20,7 +20,7 @@ const envSchema = z.object({
 const parsedEnv = envSchema.safeParse(process.env);
 
 if (!parsedEnv.success) {
-    console.error("❌ Invalid environment configuration:");
+    console.error("Invalid environment configuration:");
     console.error(parsedEnv.error.flatten().fieldErrors);
 
     process.exit(1);

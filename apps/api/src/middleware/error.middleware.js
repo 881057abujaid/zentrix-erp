@@ -1,8 +1,13 @@
-export const notFoundHandler = (req, res) => {
-    res.status(404).json({
-        success: false,
-        message: `Route not found: ${req.method} ${req.originalUrl}`,
-    });
+import { env } from '../config/env.js';
+import ApiError from '../utils/api-error.js';
+
+export const notFoundHandler = (req, res, next) => {
+    const error = new ApiError(
+        `Route not found: ${req.method} ${req.originalUrl}`,
+        404,
+    );
+
+    next(error);
 };
 
 export const errorHandler = (err, req, res, next) => {
@@ -10,21 +15,26 @@ export const errorHandler = (err, req, res, next) => {
         return next(err);
     }
 
-    const statusCode = err.statusCode || err.status || 500;
+    const isOperationalError = err instanceof ApiError;
 
-    const message = statusCode >= 500
-        ? "Internal server error"
-        : err.message || "Something went wrong";
+    const statusCode = isOperationalError
+        ? err.statusCode
+        : 500;
 
-    if (statusCode >= 500) {
+    const message = isOperationalError
+        ? err.message
+        : 'Internal server error';
+
+    if (!isOperationalError) {
         console.error(err);
     }
 
     return res.status(statusCode).json({
         success: false,
         message,
-        ...err(envIsDevelopment() && statusCode >= 500
+
+        ...(env.NODE_ENV === 'development' && statusCode >= 500
             ? { stack: err.stack }
             : {}),
     });
-}
+};
