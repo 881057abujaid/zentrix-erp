@@ -1,34 +1,31 @@
-import app from './app.js';
-import { env } from './config/env.js';
+import app from "./app.js";
+import { env } from "./config/env.js";
 
-const server = app.listen(env.PORT, () => {
-    console.log(`
-  =====================================
-       ZENTRIX ERP API SERVER
-  =====================================
+import {
+    connectDatabase,
+    disconnectDatabase,
+} from "./config/database.js";
 
-  Environment : ${env.NODE_ENV}
-  Port        : ${env.PORT}
-  URL         : http://localhost:${env.PORT}
-  Health      : /api/v1/health
+import {
+    createServerLifecycle,
+} from "./lifecycle/server-lifecycle.js";
 
-  =====================================
-  `);
+const lifecycle = createServerLifecycle({
+    app,
+    port: env.PORT,
+    environment: env.NODE_ENV,
+    connectDatabase,
+    disconnectDatabase,
 });
 
-const shutdown = (signal) => {
-    console.log(`\n${signal} received. Shutting down...`);
+process.on("SIGINT", () => {
+    lifecycle.shutdown("SIGINT");
+});
 
-    server.close(() => {
-        console.log('HTTP server closed.');
-        process.exit(0);
-    });
+process.on("SIGTERM", () => {
+    lifecycle.shutdown("SIGTERM");
+});
 
-    setTimeout(() => {
-        console.error('Graceful shutdown timed out.');
-        process.exit(1);
-    }, 10000).unref();
-};
-
-process.on('SIGINT', () => shutdown('SIGINT'));
-process.on('SIGTERM', () => shutdown('SIGTERM'));
+lifecycle.start().catch(() => {
+    process.exit(1);
+});

@@ -15,6 +15,10 @@ const envSchema = z.object({
         .default(5000),
 
     CLIENT_URL: z.url().default("http://localhost:5173"),
+
+    MONGODB_URI: z
+        .string()
+        .min(1, "MongoDB connection string is required."),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);
