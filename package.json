@@ -16,5 +16,8 @@
     "build": "npm run build --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present"
+  },
+  "allowScripts": {
+    "argon2@0.45.3": true
   }
 }
