@@ -19,8 +19,35 @@ app.use(helmet());
 // CORS configuration
 app.use(
     cors({
-        origin: env.CLIENT_URL,
+        origin: (origin, callback) => {
+            if (!origin) {
+                return callback(null, false);
+            }
+
+            if (origin === env.CLIENT_URL) {
+                return callback(null, true);
+            }
+            return callback(null, false);
+        },
+
         credentials: true,
+
+        methods: [
+            "GET",
+            "POST",
+            "PUT",
+            "PATCH",
+            "DELETE",
+            "OPTIONS",
+        ],
+
+        allowedHeaders: [
+            "Content-Type",
+            "Authorization",
+        ],
+
+        maxAge: 600,
+        optionsSuccessStatus: 204,
     }),
 );
 
