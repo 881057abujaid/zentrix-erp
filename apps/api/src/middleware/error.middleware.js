@@ -1,13 +1,45 @@
 import { env } from '../config/env.js';
 import ApiError from '../utils/api-error.js';
 
-export const notFoundHandler = (req, res, next) => {
-    const error = new ApiError(
-        `Route not found: ${req.method} ${req.originalUrl}`,
-        404,
-    );
+const parserErrors = {
+    "entity.parse.failed": {
+        statusCode: 400,
+        message: "Invalid JSON payload.",
+    },
 
-    next(error);
+    "entity.too.large": {
+        statusCode: 413,
+        message: "Request payload is too large.",
+    },
+
+    "request.aborted": {
+        statusCode: 400,
+        message: "Request was aborted.",
+    },
+
+    "request.size.invalid": {
+        statusCode: 400,
+        message: "Invalid request size.",
+    },
+
+    "encoding.unsupported": {
+        statusCode: 415,
+        message: "Unsupported content encoding.",
+    },
+
+    "charset.unsupported": {
+        statusCode: 415,
+        message: "Unsupported character encoding.",
+    },
+};
+
+export const notFoundHandler = (req, res, next) => {
+    next(
+        new ApiError(
+            `Route not found: ${req.method} ${req.originalUrl}`,
+            404,
+        ),
+    );
 };
 
 export const errorHandler = (err, req, res, next) => {
@@ -15,17 +47,23 @@ export const errorHandler = (err, req, res, next) => {
         return next(err);
     }
 
+    const parserError = parserErrors[err.type];
+
     const isOperationalError = err instanceof ApiError;
 
-    const statusCode = isOperationalError
-        ? err.statusCode
-        : 500;
+    const statusCode = parserError
+        ? parserError.statusCode
+        : isOperationalError
+            ? err.statusCode
+            : 500;
 
-    const message = isOperationalError
-        ? err.message
-        : 'Internal server error';
+    const message = parserError
+        ? parserError.message
+        : isOperationalError
+            ? err.message
+            : "Internal server error";
 
-    if (!isOperationalError) {
+    if (!isOperationalError && !parserError) {
         console.error(err);
     }
 
@@ -37,7 +75,7 @@ export const errorHandler = (err, req, res, next) => {
             ? { errors: err.details }
             : {}),
 
-        ...(env.NODE_ENV === 'development' && statusCode >= 500
+        ...(env.NODE_ENV === "development" && statusCode >= 500
             ? { stack: err.stack }
             : {}),
     });
