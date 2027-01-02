@@ -26,7 +26,7 @@ export const verifyPassword = async (password, passwordHash) => {
     }
 
     try {
-        return argon2.verify(passwordHash, password);
+        return await argon2.verify(passwordHash, password);
     } catch {
         return false;
     }

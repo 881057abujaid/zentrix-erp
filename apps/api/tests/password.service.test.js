@@ -70,4 +70,10 @@ describe("Password Service", () => {
             expect(passwordNeedsRehash(hash)).toBe(false);
         });
     });
+
+    it("should return false for a malformed password hash", async () => {
+        await expect(
+            verifyPassword(password, "invalid-hash"),
+        ).resolves.toBe(false);
+    });
 });
