@@ -1,10 +1,9 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import cookieParser from "cookie-parser";
 
 import { env } from "./config/env.js";
-import apiRoutes from "./routes/index.js";
+
 import {
     requestParsingMiddleware,
 } from "./middleware/request-parsing.middleware.js";
@@ -13,6 +12,10 @@ import {
     notFoundHandler,
     errorHandler,
 } from "./middleware/error.middleware.js";
+
+import { apiRateLimiter } from "./middleware/rate-limit.middleware.js";
+
+import apiRoutes from "./routes/index.js";
 
 const app = express();
 
@@ -56,6 +59,9 @@ app.use(
 
 // Request parsing and cookie parsing
 app.use(...requestParsingMiddleware);
+
+// Global API rate limiting
+app.use("/api", apiRateLimiter);
 
 // API routes
 app.use("/api/v1", apiRoutes);
