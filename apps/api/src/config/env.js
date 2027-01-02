@@ -50,6 +50,29 @@ export const envSchema = z
                 },
                 "A valid MongoDB connection URI is required.",
             ),
+
+        JWT_ACCESS_TOKEN_SECRET: z
+            .string()
+            .min(64, "JWT secret must contain at least 64 hexadecimal characters.")
+            .regex(
+                /^[a-fA-F0-9]+$/,
+                "JWT secret must be valid hexadecimal string."
+            ),
+
+        JWT_ACCESS_TOKEN_ISSUER: z
+            .string()
+            .min(1)
+            .default("zentrix-erp"),
+
+        JWT_ACCESS_TOKEN_AUDIENCE: z
+            .string()
+            .min(1)
+            .default("zentrix-erp-api"),
+
+        JWT_ACCESS_TOKEN_EXPIRES_IN: z
+            .string()
+            .regex(/^[1-9]\d*[smhd]$/, "Invalid JWT expiration format.")
+            .default("10m"),
     })
     .superRefine((data, context) => {
         if (

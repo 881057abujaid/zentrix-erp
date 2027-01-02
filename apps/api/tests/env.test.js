@@ -6,6 +6,7 @@ const validEnv = {
     PORT: "5000",
     CLIENT_URL: "http://localhost:5173",
     MONGODB_URI: "mongodb://127.0.0.1:27017/zentrix_test",
+    JWT_ACCESS_TOKEN_SECRET: "a".repeat(64),
 };
 
 describe("Environment Configuration", () => {
@@ -89,5 +90,32 @@ describe("Environment Configuration", () => {
         expect(result.data.CLIENT_URL).toBe(
             "http://localhost:5173",
         );
+    });
+
+    it("should reject a JWT secret shorter than 256 bits", () => {
+        const result = envSchema.safeParse({
+            ...validEnv,
+            JWT_ACCESS_TOKEN_SECRET: "a".repeat(63),
+        });
+
+        expect(result.success).toBe(false);
+    });
+
+    it("should reject a non-hexadecimal JWT secret", () => {
+        const result = envSchema.safeParse({
+            ...validEnv,
+            JWT_ACCESS_TOKEN_SECRET: "z".repeat(64),
+        });
+
+        expect(result.success).toBe(false);
+    });
+
+    it("should provide default JWT configuration", () => {
+        const result = envSchema.safeParse(validEnv);
+
+        expect(result.success).toBe(true);
+        expect(result.data.JWT_ACCESS_TOKEN_ISSUER).toBe("zentrix-erp");
+        expect(result.data.JWT_ACCESS_TOKEN_AUDIENCE).toBe("zentrix-erp-api");
+        expect(result.data.JWT_ACCESS_TOKEN_EXPIRES_IN).toBe("10m");
     });
 });
