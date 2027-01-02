@@ -5,6 +5,9 @@ import cookieParser from "cookie-parser";
 
 import { env } from "./config/env.js";
 import apiRoutes from "./routes/index.js";
+import {
+    requestParsingMiddleware,
+} from "./middleware/request-parsing.middleware.js";
 
 import {
     notFoundHandler,
@@ -51,10 +54,8 @@ app.use(
     }),
 );
 
-// Request parsing
-app.use(express.json({ limit: "1mb" }));
-app.use(express.urlencoded({ extended: true, limit: "1mb" }));
-app.use(cookieParser());
+// Request parsing and cookie parsing
+app.use(...requestParsingMiddleware);
 
 // API routes
 app.use("/api/v1", apiRoutes);

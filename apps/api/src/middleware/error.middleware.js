@@ -22,6 +22,11 @@ const parserErrors = {
         message: "Invalid request size.",
     },
 
+    "parameters.too.many": {
+        statusCode: 413,
+        message: "Too many form parameters.",
+    },
+
     "encoding.unsupported": {
         statusCode: 415,
         message: "Unsupported content encoding.",
